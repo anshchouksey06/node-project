@@ -1,10 +1,20 @@
 $kind: http-request
 name: user
 description: ""
-url: http://localhost:2300/user
+url: http://localhost:2300/signUp
 method: POST
 body:
   type: json
-  content: |+
+  content: |-
     
+    {
+        "firstName":"RAM",
+        "lastName":"bhagwan",
+        "emailId":"ansh1234@gmail.com",
+        "password":"Ansh@12345",
+        "age":120,
+        "gender":"male"
+
+
+    }
 order: 1439

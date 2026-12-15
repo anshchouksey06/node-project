@@ -1,5 +1,5 @@
 const mongoose =require("mongoose");
-
+ const validator=require("validator");
 
 const userScheme= new mongoose.Schema({
     firstName :{
@@ -12,22 +12,32 @@ const userScheme= new mongoose.Schema({
     },
       lastName :{
         type:String,
-          minlength:true,
+          minlength:3,
        
         lowercase:true,
         maxlength:20,
     }, 
     
-    emailId :{
+  emailId: {
+    type: String,
+    unique: true,
+    required: true,
+    lowercase: true,
+    trim: true,
+
+    validate: {
+        validator: function(value) {
+            return validator.isEmail(value);
+        },
+        message: "Email is not valid: {VALUE}"
+    }
+},
+ password :{
         type:String,
-         unique:true,
         required:true,
-        lowercase:true,
-        maxlength:20,
-        validate(value){
-            
-        }
-    }, 
+        unique:true,
+        trim:true,
+    },  
     
     age :{
         type:Number

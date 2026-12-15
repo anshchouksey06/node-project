@@ -1,9 +1,10 @@
 require("dotenv").config();
-
+const bcrypt=require("bcrypt")
 const express = require("express");
 const connectDB = require("./config/database");
 const app = express();
 const User=require("./models/scheme.js");
+const { isSignUpvalid } = require("./utils/isSingUpValid.js");
 
 
 
@@ -11,21 +12,55 @@ const User=require("./models/scheme.js");
 app.use(express.json());
 
 
-// ======= POST API ============
-app.post("/user",async (req,res)=>{
+// ======= POST API  FOR SIGN UP ============
+
+app.post("/signUp",async (req,res)=>{
+  const {firstName,lastName,emailId,password}=req.body;
+   try{
+  // ----validate the user details----------
+    isSignUpvalid(req);
+   
+    //----hashing the password----------------
+    const hashPassword=await bcrypt.hash(password,10);
+  
+
 
 // ====creating the 1st instance of a user ======
-
-     const user=new User(req.body);
-  try{
+ 
+     const user=new User({
+       firstName,lastName,emailId,password:hashPassword
+     });
+ 
     await user.save();
-     res.send("send our 1 dynamic data");
-  }catch{
-     res.send("errror")
+
+     res.send("sign up completed");
+  }catch(err){
+     res.status(404).send("errror"+err.message);
   }
 });
 
 
+//================POST API FOR SIGN IN ==========
+app.post("/signin",async(req,res)=>{
+  const {emailId,password}=req.body;
+
+  try{
+  // ------find the email in db-----------------
+  const user=await User.findOne({emailId:emailId});
+  if(!user){
+    return res.status(400).send("invalid credentials");
+  }
+  // ---------checking the hashed password------------
+  const isvalidPass=await bcrypt.compare(password,user.password)
+
+  if(!isvalidPass){
+    return  res.status(400).send("invalid credentials ");
+  }
+  res.send("user is valid");
+  }catch(err){
+    res.status(400).send(err.message);
+  }
+})
 // === GET API====
 app.get('/user', async (req,res)=>{
   
