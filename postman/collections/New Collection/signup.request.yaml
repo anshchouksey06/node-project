@@ -1,0 +1,19 @@
+$kind: http-request
+description: ""
+url: http://localhost:2300/user/signUp
+method: POST
+body:
+  type: json
+  content: |-
+    
+    {
+        "firstName":"dummyapi",
+        "lastName":"profile",
+        "emailId":"ansh99993@gmail.com",
+        "password":"Ansh@123456",
+        "age":120,
+        "gender":"male"
+
+
+    }
+order: 1439

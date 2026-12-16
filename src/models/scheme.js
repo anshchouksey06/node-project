@@ -1,6 +1,7 @@
 const mongoose =require("mongoose");
  const validator=require("validator");
-
+const jwt=require("jsonwebtoken");
+const bycript=require("bcrypt");
 const userScheme= new mongoose.Schema({
     firstName :{
         type:String,
@@ -48,4 +49,24 @@ const userScheme= new mongoose.Schema({
     },
 });
 
+ userScheme.methods.getjwtTokens=async function(){
+    const user=this;
+    const token=await jwt.sign({_id:user.id},"Ansh@1234",{
+     expiresIn:"1d"
+    });
+return token; 
+ }
+ userScheme.methods.validatePaswword=async function (UserInputPasword) {
+    const user =this;
+    const hashPssword=this.password;
+    const isValidPassword=await bycript.compare(UserInputPasword,hashPssword);
+    if(!isValidPassword){
+        throw new Error("invalid credentials");
+    }
+     return isValidPassword;
+    
+ }
+
+
 module.exports=mongoose.model("User",userScheme);
+
