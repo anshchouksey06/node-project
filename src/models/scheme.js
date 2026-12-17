@@ -47,6 +47,8 @@ const userScheme= new mongoose.Schema({
     gender :{
         type:String
     },
+},{
+    timestamps:true,
 });
 
  userScheme.methods.getjwtTokens=async function(){

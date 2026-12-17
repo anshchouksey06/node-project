@@ -1,0 +1,68 @@
+const express=require("express");
+const { userAuth } = require("../middlewares/userAuth");
+const RequestRouters=express.Router();
+const User =require("../models/scheme.js");
+const connectionRequestScheme=require("../models/connectionRequestscheme")
+RequestRouters.post("/user/send/:status/:touserid",
+    userAuth,
+    async (req,res)=>{
+        const touserid=req.params.touserid;
+        const fromuserid=req.user._id;
+        const status=req.params.status;
+
+
+
+
+        try{
+
+            // all edge caes ................
+            // 1) if user dont exist ....
+    const checkuserid=await User.findById(fromuserid);
+    const checkfromuserid=await User.findById(touserid);
+    if(!checkfromuserid || !checkuserid){
+        throw new Error("wrong id. access ");
+
+    }
+    //2) only  or ignored intrested......
+    const allowedSatus=["ignored","intrested"];
+    if(!allowedSatus.includes(status)){
+        throw new Error("wrong status send ");
+
+    }
+    // 3) send to your self.......  
+
+    if(touserid===fromuserid.toString()){
+           throw new Error("cannot send to your self  ");
+
+    }
+
+// 4)  if you already exist request
+const isConnctionRequestSend=await  connectionRequestScheme.findOne({
+    $or:[
+        {fromuserid,touserid},
+        {touserid:fromuserid,fromuserid:touserid},
+
+    ]
+})
+  if(isConnctionRequestSend){
+     throw new Error("cannot send  already sended");
+  }
+   // logic of sending the scheme .......
+   const sendConnectionRequest=new  connectionRequestScheme({
+    fromuserid,
+    touserid,
+    status,
+   });
+   const data=await  sendConnectionRequest.save();
+         res.status(200).json({
+            message:"connection request send ",
+            data,
+         });
+
+        }
+        catch(err){
+         res.status(404).send("ERROR:"+err);
+        }
+    }
+)
+module.exports={RequestRouters};

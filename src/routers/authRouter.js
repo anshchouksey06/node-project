@@ -72,6 +72,7 @@ authRouter.post("/user/login", async (req, res) => {
     }
 });
 
+//================ POST API LOGOUT ==========
 authRouter.post("/user/logout",async (req,res)=>{
    const token = req.cookies.token;
     res.cookie("token",token,{
