@@ -12,7 +12,7 @@ authRouter.use(cookieParser());
 
 // ======= POST API FOR SIGN UP ============
 authRouter.post("/user/signUp", async (req, res) => {
-    const { firstName, lastName, emailId, password } = req.body;
+    const { firstName, lastName, emailId, password,age,gender} = req.body;
 
     try {
         // ---- validate the user details ----------
@@ -26,7 +26,9 @@ authRouter.post("/user/signUp", async (req, res) => {
             firstName,
             lastName,
             emailId,
-            password: hashPassword
+            password: hashPassword,
+            age,
+            gender,
         });
 
         await user.save();

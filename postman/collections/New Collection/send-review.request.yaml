@@ -1,0 +1,13 @@
+$kind: http-request
+name: send/review
+url: |
+  http://localhost:2300/user/review/accepted/ 6b23f10820891a37ae7a71ed
+method: POST
+body:
+  type: json
+  content: |-
+    
+    {
+        "id":"6b23e1db272d92b8a5481570"
+    }
+order: 3428

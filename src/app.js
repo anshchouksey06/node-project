@@ -12,15 +12,12 @@ app.use(cookieParser());
   const {RequestRouters}=require("./routers/RequestRouters")
  const { authRouter } = require("./routers/authRouter");
 const {profileRouters}=require("./routers/profileRouters")
-
+ const {userConnectionRouter}=require("./routers/userConnectionRequestData.js")
 // ========================api calling===================
   app.use("/",authRouter);
   app.use("/",profileRouters);
  app.use("/",RequestRouters);
-
-
-
-
+app.use("/",userConnectionRouter)
 
 // ====== MONGO DB CONNECTION and SERVER MAKING ===========
 connectDB()

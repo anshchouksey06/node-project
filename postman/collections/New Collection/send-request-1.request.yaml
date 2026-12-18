@@ -1,0 +1,11 @@
+$kind: http-request
+name: send/request
+url: http://localhost:2300/user/send/intrested/6b23e1db272d92b8a5481570
+method: POST
+body:
+  type: json
+  content: |-
+    {
+       "touserId":"6b23f10820891a37ae7a71ed"
+    }
+order: 3270

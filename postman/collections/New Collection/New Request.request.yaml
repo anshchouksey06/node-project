@@ -1,0 +1,10 @@
+$kind: http-request
+url: http://localhost:2300/user/profile/update
+method: PATCH
+body:
+  type: json
+  content: |
+    {
+        "firstName":""
+    }
+order: 5000

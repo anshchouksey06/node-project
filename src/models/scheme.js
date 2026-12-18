@@ -40,17 +40,17 @@ const userScheme= new mongoose.Schema({
         trim:true,
     },  
     
-    age :{
+    age:{
         type:Number
     },  
     
-    gender :{
+    gender:{
         type:String
     },
 },{
     timestamps:true,
 });
-
+          //==================GET TOKENS================
  userScheme.methods.getjwtTokens=async function(){
     const user=this;
     const token=await jwt.sign({_id:user.id},"Ansh@1234",{
@@ -58,6 +58,9 @@ const userScheme= new mongoose.Schema({
     });
 return token; 
  }
+
+          //==================VALIDATE PASSWORD================
+   
  userScheme.methods.validatePaswword=async function (UserInputPasword) {
     const user =this;
     const hashPssword=this.password;

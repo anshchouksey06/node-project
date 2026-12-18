@@ -1,14 +1,7 @@
 $kind: http-request
-url: http://localhost:2300/user
-method: PATCH
+url: http://localhost:2300/user/feed
+method: GET
 body:
   type: json
-  content: |-
-    {
-       "id":"6b20c23b9b26e5f9112cf754"  ,
-         "data": {
-            "age": 30,
-            "firstName": "json"
-        }
-    }
+  content: ""
 order: 4000

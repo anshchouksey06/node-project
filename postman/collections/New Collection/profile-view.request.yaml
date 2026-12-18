@@ -1,10 +1,13 @@
 $kind: http-request
 name: profile/view
 description: ""
-url: http://localhost:2300/user
-method: POST
+url: http://localhost:2300/user/profile/view
+method: GET
 body:
   type: json
-  content: |+
+  content: |-
     
+    {
+        
+    }
 order: 1978

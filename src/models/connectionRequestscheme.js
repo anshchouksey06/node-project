@@ -1,10 +1,10 @@
-
-
 const mongoose=require("mongoose");
+
  const connectionScheme=new mongoose.Schema({
     fromuserid:{
         type:mongoose.Schema.Types.ObjectId,
         required:true,
+        ref:"User"
     },
     touserid:{
     type:mongoose.Schema.Types.ObjectId,
@@ -12,8 +12,9 @@ const mongoose=require("mongoose");
     },
     status:{
         type:String,
+         ref:"User",
         enum:{
-            values:["accepted","rejected","intrested","ignored"],
+            values:["accepted","rejected","interested","ignored"],
             message:"values not allowed",
     },
 }

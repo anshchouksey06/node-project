@@ -1,5 +1,0 @@
-$kind: http-request
-name: profile/update
-url: ""
-method: GET
-order: 2000

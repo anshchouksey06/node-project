@@ -17,30 +17,50 @@ profileRouters.get("/user/profile/view", userAuth, async (req, res) => {
 });
 
 // ===========profile update=========
-profileRouters.post("/user/profile/update",userAuth,async (req,res)=>{
-  const user=req.user;
-  const updateUser=req.body;
-  try{
- if(!isvalidProfileRequest(req)){
-  throw new Error("cannot update profle")
-   }else{
-     Object.keys(req.body).forEach((keys)=>{
-      user[keys]=updateUser[keys];
-   
-   })
-   await user.save()
-      res.json({
-        "message":"updated the user",
-        "user":user
-      })
+profileRouters.patch("/user/profile/update", userAuth, async (req, res) => {
+    try {
+        const user = req.user;
 
-   }
- 
-  }catch(err){
- res.status(400).send("ERROR:"+err.message)
-  }
-  
-})
+        const allowedFields = ["firstName", "lastName", "age", "gender"];
+
+        // Check whether request contains only allowed fields
+        const isAllowed = Object.keys(req.body).every((field) =>
+            allowedFields.includes(field)
+        );
+
+        if (!isAllowed) {
+            return res.status(400).json({
+                message: "You cannot update these fields"
+            });
+        }
+
+        // Prevent empty update requests
+        if (Object.keys(req.body).length === 0) {
+            return res.status(400).json({
+                message: "Please provide fields to update"
+            });
+        }
+
+        // Update only allowed fields
+        allowedFields.forEach((field) => {
+            if (req.body[field] !== undefined) {
+                user[field] = req.body[field];
+            }
+        });
+
+        await user.save();
+
+        res.status(200).json({
+            message: "Profile updated successfully",
+            user
+        });
+
+    } catch (err) {
+        res.status(400).json({
+            message: err.message
+        });
+    }
+});
 
 
 module.exports ={profileRouters};
