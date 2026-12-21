@@ -14,7 +14,7 @@ const User=require("../models/scheme");
             status:"interested",
          }).populate(
             "fromuserid",
-             ["firstName","lastName"]
+             ["firstName","lastName","age","gender","photoUrl","about","skills"]
             
          );
          res.json({
@@ -64,8 +64,6 @@ userConnectionRouter.get("/user/view/accepted",
        // ==================================================
        //              FEED API
        // ==================================================
-       
-         
  userConnectionRouter.get("/user/feed",
  userAuth,
  async (req,res)=>{
@@ -95,7 +93,7 @@ const feed=await User.find({
      { _id:{$nin:Array.from(hideThePeople)}},
      {_id:{$ne:user._id}},
       ]
-}).select("firstName lastName age gender").skip(skipLimit).limit(limit);
+}).select("firstName lastName age gender photoUrl about skills").skip(skipLimit).limit(limit);
    res.json({
       message:"sussefully sended data",
       data:feed,

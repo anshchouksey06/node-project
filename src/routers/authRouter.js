@@ -1,85 +1,95 @@
-
+const express = require("express");
 const bcrypt = require("bcrypt");
 const User = require("../models/scheme.js");
 const { isSignUpvalid } = require("../utils/isSingUpValid.js");
-const cookieParser = require("cookie-parser");
-const { userAuth } = require("../middlewares/userAuth.js");
-const express=require("express");
-const authRouter=express.Router();
-authRouter.use(express.json());
-authRouter.use(cookieParser());
 
+const authRouter = express.Router();
 
 // ======= POST API FOR SIGN UP ============
 authRouter.post("/user/signUp", async (req, res) => {
-    const { firstName, lastName, emailId, password,age,gender} = req.body;
+  try {
+    // validate the user details first
+    isSignUpvalid(req);
 
-    try {
-        // ---- validate the user details ----------
-        isSignUpvalid(req);
+    const {
+      firstName,
+      lastName,
+      emailId,
+      password,
+      age,
+      gender,
+      about ,
+      photoUrl,
+      skills,
+    } = req.body;
 
-        // ---- hashing the password ----------------
-        const hashPassword = await bcrypt.hash(password, 10);
+    // hash the password
+    const hashPassword = await bcrypt.hash(password, 10);
 
-        // ==== creating the 1st instance of a user ====
-        const user = new User({
-            firstName,
-            lastName,
-            emailId,
-            password: hashPassword,
-            age,
-            gender,
-        });
+    // create the instance of the user
+    const user = new User({
+      firstName,
+      lastName,
+      emailId,
+      password: hashPassword,
+      age,
+      gender,
+      about :about || undefined,
+      photoUrl:photoUrl || undefined,
+      skills,
+    });
 
-        await user.save();
+    await user.save();
 
-        res.send("sign up completed");
-
-    } catch (err) {
-        res.status(400).send("error " + err.message);
-    }
+    res.send("sign up completed");
+  } catch (err) {
+    res.status(400).send("error " + err.message);
+  }
 });
 
-//================ POST API FOR SIGN IN ==========
+// ================ POST API FOR SIGN IN ==========
 authRouter.post("/user/login", async (req, res) => {
+  try {
     const { emailId, password } = req.body;
 
-    try {
-        // ------ find the email in db -----------------
-        const user = await User.findOne({ emailId: emailId });
+    // password is hidden by default in the schema, so ask for it here
+    const user = await User.findOne({ emailId }).select("+password");
 
-        if (!user) {
-            return res.status(400).send("invalid credentials");
-        }
-
-        // -------- checking the hashed password ------------
-        const isvalidPass = await user.validatePaswword(password);
-
-        if (!isvalidPass) {
-            return res.status(400).send("invalid credentials");
-        }
-
-        // create a JWT token
-        const token = await user.getjwtTokens();
-
-        // Send to user
-        res.cookie("token", token, {
-            httpOnly: true
-        });
-
-        res.send("login successful");
-
-    } catch (err) {
-        res.status(400).send(err.message);
+    if (!user) {
+      return res.status(400).send("invalid credentials");
     }
+
+    const isValidPass = await user.validatePassword(password);
+    if (!isValidPass) {
+      return res.status(400).send("invalid credentials");
+    }
+
+    // create a JWT token
+    const token = user.getjwtTokens();
+
+    // cookie lives as long as the JWT (1 day), so reloads and restarts keep you logged in
+    res.cookie("token", token, {
+      httpOnly: true,
+      expires: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    });
+
+    // never send the hashed password back
+    const userObj = user.toObject();
+    delete userObj.password;
+
+    res.json({
+      message: "successful login",
+      data: userObj,
+    });
+  } catch (err) {
+    res.status(400).send(err.message);
+  }
 });
 
-//================ POST API LOGOUT ==========
-authRouter.post("/user/logout",async (req,res)=>{
-   const token = req.cookies.token;
-    res.cookie("token",token,{
-        expires:new Date(0)
-    }).send("logout Successfuly")
+// ================ POST API LOGOUT ==========
+authRouter.post("/user/logout", (req, res) => {
+  res.clearCookie("token");
+  res.send("logout successfully");
+});
 
-})
 module.exports = { authRouter };

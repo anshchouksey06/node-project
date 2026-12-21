@@ -21,7 +21,7 @@ profileRouters.patch("/user/profile/update", userAuth, async (req, res) => {
     try {
         const user = req.user;
 
-        const allowedFields = ["firstName", "lastName", "age", "gender"];
+        const allowedFields = ["firstName", "lastName", "age", "gender","photoUrl"];
 
         // Check whether request contains only allowed fields
         const isAllowed = Object.keys(req.body).every((field) =>
