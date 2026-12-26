@@ -9,10 +9,10 @@ const mongoose=require("mongoose");
     touserid:{
     type:mongoose.Schema.Types.ObjectId,
     required:true,
+    ref:"User"
     },
     status:{
         type:String,
-         ref:"User",
         enum:{
             values:["accepted","rejected","interested","ignored"],
             message:"values not allowed",

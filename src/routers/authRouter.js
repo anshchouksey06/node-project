@@ -41,7 +41,23 @@ authRouter.post("/user/signUp", async (req, res) => {
 
     await user.save();
 
-    res.send("sign up completed");
+const token = user.getjwtTokens();
+
+    // Set authentication cookie
+    res.cookie("token", token, {
+      httpOnly: true,
+      expires: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    });
+
+    // Don't send password to frontend
+    const userObj = user.toObject();
+    delete userObj.password;
+
+
+    res.json({
+      message:"sign up completed",
+      data:userObj,
+    });
   } catch (err) {
     res.status(400).send("error " + err.message);
   }

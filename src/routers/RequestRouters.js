@@ -7,7 +7,7 @@ const connectionRequestScheme=require("../models/connectionRequestscheme")
 RequestRouters.post("/user/send/:status/:touserid",
     userAuth,
     async (req,res)=>{
-        console.log("this is the debug api ");
+        
         const touserid=req.params.touserid;
         const fromuserid=req.user._id;
         const status=req.params.status;
@@ -33,24 +33,6 @@ RequestRouters.post("/user/send/:status/:touserid",
     }
 
 
-
-
-
-   console.log("========== DEBUG ==========");
-
-console.log("Logged-in User ID:",
-    req.user._id.toString()
-);
-
-console.log("Receiver ID:",
-    req.params.touserid
-);
-
-console.log("Are IDs matching?",
-    req.params.touserid === req.user._id.toString()
-);
-
-console.log("===========================");
     // 3) send to your self.......  
 
     if(touserid===fromuserid.toString()){
